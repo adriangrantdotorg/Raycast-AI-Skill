@@ -54,7 +54,7 @@
 - [Keyboard] `Keyboard.Shortcut.Common.*` (macOS): Copy ⌘⇧C, CopyDeeplink ⌘⇧C, CopyName ⌘⌥C, CopyPath ⌘⌃C, Save ⌘S, Duplicate ⌘D, Edit ⌘E, MoveDown ⌘⌥↓, MoveUp ⌘⌥↑, New ⌘N, Open ⌘O, OpenWith ⌘⇧O, Pin ⌘., Refresh ⌘R, Remove ⌃X, RemoveAll ⌃⇧X, ToggleQuickLook ⌘Y.
 - [Keyboard] Modifiers: `"cmd" | "ctrl" | "opt" | "shift" | "alt" | "windows"` ("alt" == "opt").
 - [Keyboard] Cross-platform form when using cmd/ctrl/windows: `{ macOS: { modifiers: ["cmd","shift"], key: "c" }, Windows: { modifiers: ["ctrl","shift"], key: "c" } }`.
-- [Keyboard] Keys: a-z, 0-9, `. , ; = + - [ ] { } « » ( ) / \ ' \` ^ @ $` plus the section-sign key, `return delete deleteForward tab arrowUp/Down/Left/Right pageUp pageDown home end space escape enter backspace`.
+- [Keyboard] Keys: a-z, 0-9, `` . , ; = + - [ ] { } « » ( ) / \ ' ` ^ @ $ `` plus the section-sign key, `return delete deleteForward tab arrowUp/Down/Left/Right pageUp pageDown home end space escape enter backspace`.
 - [Action Panel] Primary/secondary defaults: List/Grid/Detail ↵ and ⌘↵; Form ⌘↵ and ⌘⇧↵. A custom shortcut on primary/secondary works but is NOT displayed.
 
 ## Menu bar (MenuBarExtra)
