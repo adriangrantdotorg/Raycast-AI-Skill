@@ -10,7 +10,7 @@
 ## Clipboard
 - [Clipboard] `copy(content: string | number | Clipboard.Content, options?: { concealed?: boolean })`; concealed = kept out of Raycast Clipboard History.
 - [Clipboard] `Content` = `{ text }` | `{ file: PathLike }` | `{ html, text? }` (text = plain fallback). Copying a file: `Clipboard.copy({ file: "/abs/path.pdf" })` — wrap in try/catch.
-- [Clipboard] `paste(content: string | Content)` inserts into the frontmost app's current selection (no concealed option).
+- [Clipboard] `paste(content: string | number | Content, options?: { closeMainWindow?: boolean })` inserts into the frontmost app's current selection (no concealed option). [API 2.10.0] `closeMainWindow: false` keeps Raycast's window open while pasting (default `true`).
 - [Clipboard] `read({ offset? })` → `{ text, file?, html? }`; `readText({ offset? })` → `string | undefined`. `offset` 0-5 reaches back into Clipboard History.
 - [Clipboard] `Clipboard.clear()` exists.
 - [Actions] `Action.CopyToClipboard` closes the main window + shows a HUD after copying; props `content, concealed, onCopy, title, icon, shortcut`.
@@ -37,7 +37,7 @@
 - [Environment] `LaunchType.UserInitiated` | `LaunchType.Background` (interval-scheduled). Check `environment.launchType` to skip UI work in background runs.
 
 ## Environment
-- [Environment] Fields: `appearance` ("dark"|"light"), `assetsPath`, `supportPath`, `extensionName`, `ownerOrAuthorName`, `isDevelopment` (dev vs Store install), `launchType`, `raycastVersion`, `textSize` ("medium"|"large"), `entryPointMode/Name/Type`.
+- [Environment] Fields: `appearance` ("dark"|"light"), `assetsPath`, `supportPath`, `extensionName`, `ownerOrAuthorName`, `isDevelopment` (dev vs Store install), `launchType`, `raycastVersion`, `textSize` ("medium"|"large"), `entryPointMode/Name/Type`. [API 2.16.0] `entryPointType` is `"command"`, `"tool"` or `"widget"`.
 - [Environment] `environment.canAccess(AI)` / `canAccess(BrowserExtension)` / `canAccess(WindowManagement)` → boolean. Pro-gated APIs otherwise prompt the user and THROW if declined.
 
 ## Window & feedback
@@ -76,6 +76,7 @@
 - [OAuth] Flow: `const req = await client.authorizationRequest({ endpoint, clientId, scope, extraParameters? })` (S256) → `const { authorizationCode } = await client.authorize(req)` → POST token endpoint yourself with `client_id, code, code_verifier: req.codeVerifier, grant_type: "authorization_code", redirect_uri: req.redirectURI` → `await client.setTokens(tokenResponse)`.
 - [OAuth] `getTokens()` → `TokenSet | undefined`; `tokenSet.isExpired()` needs `expiresIn` set (fires a few seconds early); refresh with `grant_type=refresh_token`, keep old refresh_token if the response omits one.
 - [OAuth] Saving tokens auto-adds a **logout** preference; `removeTokens()` only for extra logout/migrations.
+- [OAuth, API 2.9.0] `new OAuth.PKCEClient({ …, revocationEndpoint? })` (HTTPS): Raycast saves it with the tokens and, on logout in Settings or `removeTokens()`, POSTs `token`, `token_type_hint`, `client_id` there in the background (refresh token if present); `removeTokens()` resolves once LOCAL tokens are gone, a failed revocation is only a logged warning.
 - [OAuth] Redirect URIs: Web `https://raycast.com/redirect?packageName=Extension` (or `/redirect/extension` + `extraParameters.redirect_uri`); App `raycast://oauth?package_name=Extension`; AppURI `com.raycast:/oauth?package_name=Extension` (single slash, Google); `ClientIdMetadataDocument` may omit clientId.
 - [OAuth] Never hardcode a client secret; non-PKCE providers → Raycast PKCE proxy (oauth.raycast.com).
 - [OAuth] In dev, don't save files mid-auth: hot reload reinitialises the client → state mismatch.
@@ -85,6 +86,7 @@
 - [Preferences] Value types: textfield/password/dropdown/file/directory → string, checkbox → boolean, appPicker → `Application`.
 - [Preferences] Required prefs block the command until set. Add `help.md` next to package.json (any case) → rendered beside the setup form, replaces the README link.
 - [Preferences] `openExtensionPreferences()` / `openCommandPreferences()` → wire into an Action on an auth/API-key error screen.
+- [Preferences, API 2.16.0] Widgets have their own prefs, `getPreferenceValues<Preferences.Widgets.<WidgetName>>()`; from a widget, `openCommandPreferences()` opens the widget's prefs (only inside an action).
 
 ## System utilities
 - [System Utilities] `getApplications(path?)` → `Application[]` (`name, path, bundleId?, localizedName?`); match on bundleId, not path.
@@ -136,6 +138,7 @@
 
 ## Colors & images
 - [Colors] `Color.Blue|Green|Magenta|Orange|Purple|Red|Yellow|PrimaryText|SecondaryText` adapt to theme. Raw strings (hex, rgb, hsla, keywords) get contrast-adjusted; for exact colors use `{ light, dark, adjustContrast: false }`.
+- [Icons, API 2.9-2.17] About 90 new `Icon` names, e.g. `Robot`, `Brain`, `GitBranch`, `Branch`, `Wrench`, `StarFilled`, `CheckDouble`, `Find`, `Menu`, `Macbook`, `Signal1Of3`…`Signal3Of3`, `Window{Top,Middle,Bottom}{Left,Center,Right}` / `WindowCenter` / `WindowLayout`, `ArrowCircleClockwise`. Check `enum Icon` in `node_modules/@raycast/api/types/index.d.ts` before naming one (an older API in the extension won't have it).
 - [Icons & Images] `ImageLike` = URL | asset filename | `Icon.X` | `{ fileIcon: path }` (Finder icon) | `{ source, mask?, tintColor?, fallback? }`. A single emoji string works as source.
 - [Icons & Images] `Image.Mask.Circle | RoundedRectangle`; `tintColor` tints all non-transparent pixels; `fallback` inherits mask/tint.
 - [Icons & Images] Theme-aware: `icon.png` + `icon@dark.png` in assets (implicit), or `source: { light, dark }`.
@@ -150,8 +153,18 @@
 - [AI] In React use `useAI` from @raycast/utils instead.
 - [AI] `AI.experimental_decide({ state, questions: { k: { type: "noul"|"choice"|"score", instructions, criteria? } } }, { signal? })` → typed probability/choice/score answers, no streaming. Experimental.
 
+- [AI, API 2.17.1 npm 12-16-26] `AI.Model` keys move every few releases. New: `Anthropic_Claude_Haiku_5.5`, `Anthropic_Claude_Fable_5.2`, `OpenAI_GPT-6.2_Astra` / `_Sol`, `OpenAI_GPT-6.1_Terra`, `Google_Gemini_4_{Carbon,Argon,Hydrogen,Neon}`, `Vercel_Muse_*`. Deprecated (still compile, mapped to the newer model): `Anthropic_Claude_Haiku_4.5`, `Anthropic_Claude_Fable_5.1`, `Mistral_Nemo`, `Mistral_Codestral`, `Google_Gemini_3.7_Flash`, `Vercel_Inkling_Small`. Old Opus 4.7/4.8 keys now run Opus 5.
+
 ## Tool (AI extensions)
 - [Tool] Tools are entry points only the AI calls. `export const confirmation: Tool.Confirmation<Input> = async (input) => ({ message?, info?: {name, value?}[], style?: Action.Style, image? })`; return `undefined` to skip confirmation; cancel = tool not run.
+
+## Widget [API 2.16.0] (lifecycle, manifest, action rules: platform.md section Widgets)
+- [Widget] Every template takes `isLoading: boolean` (REQUIRED) and `actions?: ActionPanel`. Items of List / Charts / Gauges / Stats take `id` (stable, never the index) + `actions?`; an item with actions must have an `id`.
+- [Widget.List] `layout?: "tiles"|"rows"`; `Widget.List.Item { title, subtitle?: WidgetText, accessories?: { text?, icon?, tooltip? }[], icon? }`. `WidgetText` = string | `{ value, color? }`.
+- [Widget.Stats.Item] `{ title, value: string, fraction?: 0-1 (ring), color?, isStale?, tooltip? }`. [Widget.Gauges] `variant?: "ring"|"dial"`; `Item { title, subtitle?, value?: string, fraction?, icon? (ring only), color?, isStale?, tooltip? }`.
+- [Widget.Charts.Item] `{ title, accessories?, color?, points: (number|null)[] | { time, value }[], start?, end?, min?, max?, referenceLine? }`; `null` = gap; 120 numbers max drawn.
+- [Widget.Timer] `{ title, subtitle?, endsAt? | startedAt?, duration? (ms, draws a bar), pausedAt?, color? }`: Raycast ticks it every second itself, so the widget renders only when the timer changes. [Widget.Status] `{ title, subtitle? }` (no EmptyState). [Widget.Media] `{ media?: { title, artist?, artwork?, duration?, position, observedAt, isPlaying, appIcon? }, onTogglePlayback?, onNext?, onPrevious? }`.
+- [Widget.EmptyState] `{ title, subtitle? }` as a child; keep the same template and swap the EmptyState text for signed-out / error instead of switching templates.
 
 ## Window Management (Pro, macOS only)
 - [Window Management] `getActiveWindow()` (rejects if none), `getWindowsOnActiveDesktop()`, `getDesktops()` (`{ id, active, screenId, size, type: User|FullScreen }`).

@@ -9,7 +9,7 @@ Compares references/FRESHNESS.json (what the skill was last checked against) wit
 
 Prints one ✅ line when nothing changed, or a 🔄 list of what to read. When an API or utils version
 jumped, it also runs `tsc --noEmit` and `ray lint` (the new version's CLI) on every extension in your
-Raycast repo (the RAYCAST_REPO folder), in throwaway copies (your checkouts and node_modules are never touched). Lint findings are
+Raycast repo (RAYCAST_REPO), in throwaway copies (your checkouts and node_modules are never touched). Lint findings are
 compared with a baseline, so only NEW ones (a new store or manifest rule) are reported. Exit 0 = current or offline,
 10 = refresh needed. One network check per day per stamp; later runs that day reuse the result.
 
@@ -92,10 +92,25 @@ def live_state(pages):
 
 
 def docs_changes(since_sha):
-    """Commits on docs/ after the stamped one, with the files each touched."""
-    cmp = gh(f"repos/{REPO}/compare/{since_sha}...HEAD")
+    """Commits on docs/ after the stamped one, with the files each touched.
+    Lists docs/ commits newest first and stops at the stamped one. The old `compare/<sha>...HEAD` caps at 250 commits
+    of the WHOLE busy extensions repo, so after two months it showed only the last 3 docs commits and missed the
+    changelog and widget pages."""
+    commits, page = [], 1
+    while page <= 10:
+        batch = gh(f"repos/{REPO}/commits?path=docs&per_page=100&page={page}")
+        if not batch:
+            break
+        for c in batch:
+            if c["sha"] == since_sha:
+                batch = []
+                break
+            commits.append(c)
+        if not batch:
+            break
+        page += 1
     lines, files = [], set()
-    for c in cmp.get("commits", []):
+    for c in reversed(commits):
         detail = gh(f"repos/{REPO}/commits/{c['sha']}")
         docs = [f["filename"] for f in detail.get("files", []) if f["filename"].startswith("docs/")
                 and not f["filename"].startswith("docs/.gitbook/")]
@@ -182,12 +197,14 @@ def prepare_copy(ext):
 
 def lint_findings(output, work):
     """`ray lint` output → normalized findings: no paths, line numbers, versions or request ids, and never the
-    "Invalid author" error (a personal extension's author is often not a Store account)."""
+    "Invalid author" error (personal extensions often name an author that is not a Store account). Step headers
+    ("error  - validate package.json file") are dropped too: they only announce the findings under them, and an
+    extension whose ONLY package.json finding is the author error showed the header as a new finding."""
     found = set()
     for line in output.splitlines():
         line = line.replace(work + "/", "").replace(work, "")
         m = re.match(r"^\s*(?:\d+:\d+\s+)?(error|warning)\s+(.*)$", line)
-        if not m or "Invalid author" in line or "linting issues found" in line:
+        if not m or "Invalid author" in line or "linting issues found" in line or m.group(2).startswith("- "):
             continue
         msg = re.sub(r"\d+\.\d+\.\d+", "X", m.group(2))
         msg = re.sub(r"\s+RequestID.*", "", msg).strip()

@@ -62,14 +62,14 @@ Sources: [SC-README] github raycast/script-commands README; [SC-ARGS] documentat
 - Known built-ins: `raycast://extensions/raycast/raycast/store`, `raycast://extensions/raycast/raycast/send-feedback`. [MAN]
 - Focus: `raycast://focus/start?goal=Deep%20Focus&categories=social,gaming&duration=300&mode=block`, `raycast://focus/toggle`, `raycast://focus/complete`. [MAN]
 - Window mgmt: `raycast://customWindowManagementCommand?&name=MyCommand&position=center&absoluteWidth=500.0&relativeHeight=0.5&absoluteXOffset=0.0&absoluteYOffset=0.0`. `name` matching an existing custom command ignores the other params; omit `name` for a one-off temp command; `relative*` = % of screen, ignored if the `absolute*` twin is set. Window LAYOUT deeplinks accept only `name`. [MAN]
-- Built-ins and script commands (verified against Raycast 2.8's own builder, backend `SQi` + slug `wd` in `Raycast.app/.../backend/index.mjs`): `raycast://extensions/raycast/<slug(extension title)>/<slug(command title)>`, e.g. `raycast://extensions/raycast/snippets/search-snippets`; script commands use extension `script-commands` and the slug of `@raycast.title` (`raycast://extensions/raycast/script-commands/hourly-rate-to-annual-salary-calculator`). Slug = NFD, strip accents, lowercase, trim, drop everything but `a-z0-9 -`, spaces to `-`, collapse `--`. Script arguments go as repeated `arguments=<value>` params (not JSON). A wrong slug logs `Command not found: <slug> in <extension>`. The old `raycast://script-commands/<file-slug>` form is not what Raycast generates. Quicklinks: still use Copy Deeplink. [APP]
+- Built-ins and script commands (verified 10-15-26 against Raycast 2.8's own builder, backend `SQi` + slug `wd` in `Raycast.app/.../backend/index.mjs`): `raycast://extensions/raycast/<slug(extension title)>/<slug(command title)>`, e.g. `raycast://extensions/raycast/snippets/search-snippets`; script commands use extension `script-commands` and the slug of `@raycast.title` (`raycast://extensions/raycast/script-commands/hourly-rate-to-annual-salary-calculator`). Slug = NFD, strip accents, lowercase, trim, drop everything but `a-z0-9 -`, spaces to `-`, collapse `--`. Script arguments go as repeated `arguments=<value>` params (not JSON). A wrong slug logs `Command not found: <slug> in <extension>`. The old `raycast://script-commands/<file-slug>` form is not what Raycast generates. Quicklinks: still use Copy Deeplink. [APP]
 - AI Projects also expose Copy Deeplink; old "folder" deeplinks still resolve after v2 rename to Projects. [MAN]
 
 ## Aliases
 - Allowed chars: a-z, 0-9, space only; auto-lowercased; multi-word OK (space shown as a visible-space glyph). No special chars. [MAN]
 - Strict PREFIX matching (not fuzzy): exact alias = top result; prefix = boosted. Take effect immediately. [MAN]
 - Set: select command -> cmd-, (or cmd-K -> Configure Command) -> Set Alias; or Settings -> Shortcuts. [MAN]
-- [MAN] Alias + space on a command with arguments focuses its first argument field (how `t 5` works). Configure Command from root search is ⇧⌘, ; it also has Delete Alias / Delete Hotkey. Aliases show as a badge beside the command in root search.
+- [MAN 09-30-26] Alias + space on a command with arguments focuses its first argument field (how `t 5` works). Configure Command from root search is ⇧⌘, ; it also has Delete Alias / Delete Hotkey. Aliases show as a badge beside the command in root search.
 
 ## Hotkeys
 - Global; work with Raycast closed. Set via Configure Command -> Set/Record Hotkey or Settings -> Shortcuts. Recorder auto-saves after ~1.5s (Return saves now, Backspace clears). [MAN]
@@ -77,14 +77,16 @@ Sources: [SC-README] github raycast/script-commands README; [SC-ARGS] documentat
 - Keys record as PHYSICAL position by default; click a key in the recorder to toggle key-equivalent (blue dot). Built-in Raycast shortcuts always use key equivalents. [MAN]
 - Conflicts: the launcher hotkey can't be overwritten; another command's hotkey can (it loses it). Incompatible pairs flagged with red dot (single opt tap vs opt-opt double tap). [MAN]
 - Settings -> Shortcuts has filters "Hotkey Set" / "Alias Set" to audit everything. [MAN]
-- [MAN] A lone-modifier hotkey records the side pressed (small L / R); click the key in the recorder to cycle left → right → any side. Regular keys include F1-F24. A hotkey that stops firing: check Settings → Shortcuts (system updates can clear hotkeys) and that Raycast still has Accessibility.
-- [MAN] Double tap (`⌘ ⌘`) and both-sides (`L⌘ R⌘`) are separate gestures that don't trigger each other; to open Raycast with both, set one as the launcher shortcut and bind the other to a Quicklink pointing at `raycast://`.
+- [MAN 12-16-26] Settings → Shortcuts has **Suggested Hotkeys** (Add / Add All / Dismiss Suggestions), from usage data kept on the device.
+- [MAN 09-30-26] A lone-modifier hotkey records the side pressed (small L / R); click the key in the recorder to cycle left → right → any side. Regular keys include F1-F24. A hotkey that stops firing: check Settings → Shortcuts (system updates can clear hotkeys) and that Raycast still has Accessibility.
+- [MAN 10-19-26] Double tap (`⌘ ⌘`) and both-sides (`L⌘ R⌘`) are separate gestures that don't trigger each other; to open Raycast with both, set one as the launcher shortcut and bind the other to a Quicklink pointing at `raycast://`.
 
 ## Hyper Key
 - Settings -> Keyboard -> Hyper Key: Caps Lock, any L/R modifier, or F1-F12. Mac emits ctrl-opt-cmd (+shift if "Include Shift"). Shown as a star glyph in UI. [MAN]
 - Quick Press (Caps/F-key only): nothing / original key / Escape. [MAN]
 - Secure Input (password fields) blocks it; "Secure Input Compatibility" fixes that but reserves Right Control. [MAN]
 - Conflicts with Karabiner virtual keyboards / exclusive HID drivers. macOS Modifier Keys must map Caps Lock -> Caps Lock. Diagnostic: Settings -> Keyboard, green dot -> Hyper Key Diagnostic (restart button). [MAN]
+- [MAN 12-16-26] When Secure Input blocks the Hyper Key (Secure Input Compatibility off), a "Hyper Key unavailable" HUD appears; its **Open Settings** goes to that switch.
 
 ## Action Panel / extension-action shortcuts (Root Search)
 - cmd-K action panel; cmd-, or shift-cmd-, Configure Command; opt-cmd-, Configure Extension; ctrl-shift-cmd-D (or shift-cmd-D) Disable Command; shift-cmd-F / cmd-F Add to Favorites; "Reset Ranking" clears frecency. [MAN]
@@ -110,24 +112,28 @@ Sources: [SC-README] github raycast/script-commands README; [SC-ARGS] documentat
 - Valid placeholders turn blue in the editor; unstyled braces = typo. [MAN]
 
 ## Import & Export
-- "Export Settings & Data" -> encrypted `.rayconfig` (passphrase >= 8 chars), 11 categories incl. Quicklinks, Snippets, MCP Servers, Store extensions, Settings/Aliases/Hotkeys, AI Commands/Agents. Cross-platform. [MAN]
+- "Export Settings & Data" -> encrypted `.rayconfig` (passphrase >= 8 chars), 11 categories incl. Quicklinks, Snippets, MCP Servers, Store extensions, Settings/Aliases/Hotkeys, AI Commands/Agents. Cross-platform. [MAN] [MAN 12-16-26] The category is now **AI Chats, Commands & Presets** (Agents were renamed back to Presets), and **Settings, Aliases & Hotkeys** also carries Calculator history, pinned screenshots and custom Translate commands.
 - Import is selective (checklist) and additive: duplicate quicklinks (same link) and snippets skipped; nothing overwritten. [MAN]
+- [MAN 12-16-26] Raycast keeps automatic **weekly** backups; **Restore Automatic Backup** (root search) OVERWRITES the chosen categories instead of merging, with no undo: the one exception to the line above.
 - Script Directories / local dev extensions are NOT listed among exported categories; keep scripts in git. [MAN, inferred]
 - Snippets/Quicklinks export separately as plain JSON (no passphrase). Scheduled exports (Pro): Settings -> Advanced -> Export. [MAN]
-- [MAN] If a paid plan lapses, scheduled exports pause while preserving frequency and only reset to None if an account check >14 days later still sees no paid plan.
+- [MAN 10-19-26] If a paid plan lapses, scheduled exports pause while preserving frequency and only reset to None if an account check >14 days later still sees no paid plan.
 
 ## Extensions (dev-relevant)
 - `npm run dev` opens the extension in Raycast v2 if running, else v1; update with `npm install @raycast/api@latest` for current dev behavior. [MAN]
 - Local dev extensions (Import Extension) never auto-update from Store; Store extensions update in background ("Check for Extension Updates" to force). [MAN]
 - Settings -> Extensions sidebar groups: Built-in, Store, Script Commands, Quicklinks; per-command enable toggle + alias/hotkey. [MAN]
+- [MAN 12-16-26] Right-click an extension in Settings → Extensions: Disable Extension, Manage Extension (dev only), Open in Store, Uninstall Extension. Outdated Store extensions show **Update Available**; Categories → **Outdated** has **Update All Extensions**. Fallbacks can be managed from root search ⌘K (Add to / Remove from Fallbacks, ⌥⌘↑/↓ to reorder; on a Favorite those keys reorder Favorites).
 
 ## AI Commands
-- Prompt field: `@` inserts an AI Extension, `{` inserts a Dynamic Placeholder. Output Behavior: Open in Raycast | Replace Selection. Per-command model (no "use default" option). [MAN]
-- Import from JSON ("Import AI Commands"); built-ins editable/duplicable (cmd-D) but not deletable. [MAN]
+- Prompt field: `@` inserts an AI Extension, `{` inserts a Dynamic Placeholder. Output Behavior: Open in Raycast | Replace Selection. Per-command model. [MAN] [MAN 12-16-26] The Model dropdown now lists **Default** first, which follows Settings → AI → Models & Providers → **AI Commands**; new commands start on Default, and switching one to Default clears its own reasoning effort and Auto routing.
+- Import from JSON ("Import AI Commands"); built-ins duplicable (cmd-D) but not deletable. [MAN] [MAN 12-16-26] Built-ins can no longer be EDITED either: duplicate one (⌘D) and edit the copy.
 - AI Commands do NOT load Skills. [MAN]
-- [MAN] Quick Fix (Settings -> AI -> Quick Fix, default double-press Right Shift) always runs on Raycast AI and spends AI credits even when AI Commands use a custom/local model.
+- [MAN 10-19-26] Quick Fix (Settings -> AI -> Quick Fix, default double-press Right Shift) always runs on Raycast AI and spends AI credits even when AI Commands use a custom/local model.
 
 ## AI Extensions (tools)
+- [MAN 12-16-26] New built-in tools: `@applications` (Mac: search apps, Auto Quit, uninstall to Trash), `@developer` (inspect, list, fork, install, update, uninstall LOCAL dev extensions; also **Edit with AI** in Manage Extensions), `@dictation`, `@organizations`, `@raycast-settings` (reads and changes settings after confirming), `@store`. `@browser` also manages tabs, history and bookmarks.
+- [MAN 12-16-26] Models from an extension (`ai.modelProvider`) appear in the model picker after **Allow AI Models** (Settings → Extensions → <ext>); they use no AI credits, no web search or image generation, and only the providing extension can call them through `AI.ask`.
 - Invoke with `@name` in AI Chat, Quick AI, or Root Search; chain several. Built-ins incl. `@terminal`, `@finder`, `@clipboard`, `@file-search`, `@selected-text`, `@screen-awareness`, `@manual`. [MAN]
 - Each extension's Settings page exposes an "Ask" tool with free-text Custom Instructions the AI reads before using its tools. [MAN]
 - Permissions (Settings -> AI -> Tools): Ask / Auto (default; auto-allows read-only + everyday shell like `git status`, asks for `.env`/keys/destructive) / Always Allow. Auto-review Rules; "Always allow" adds to Globally Allowed Tools. [MAN]
@@ -137,7 +143,9 @@ Sources: [SC-README] github raycast/script-commands README; [SC-ARGS] documentat
 - Install MCP Server command: transport stdio (Command, Arguments as space string OR JSON array, Environment kv) or HTTP (URL, headers, OAuth Dynamic w/ PKCE or Static client id/secret). [MAN]
 - Stdio servers inherit Raycast's env; after changing PATH/env vars you must RESTART Raycast. [MAN]
 - Manage MCP Servers: Running/Stopped/Error status, details pane shows server stderr/output; Start/Stop/Restart/Logout/Uninstall. Each server gets `@name` and a root-search "Ask <Server>" command. Exported in `.rayconfig`. [MAN]
-- [MAN] A Store extension can bundle its own MCP server (manifest `ai.mcp`, API 2.5.0): installing the extension installs and connects it, and it shows in Manage MCP Servers beside manual ones.
+- [MAN 10-02-26] A Store extension can bundle its own MCP server (manifest `ai.mcp`, API 2.5.0): installing the extension installs and connects it, and it shows in Manage MCP Servers beside manual ones.
+- [MAN 12-16-26] **Raycast MCP Server** (Pro): Settings → MCP → Raycast MCP Server, off by default per device, listens only on `http://127.0.0.1:8267/mcp`, and lets other apps (Claude Code, Claude Desktop, Codex, Cursor, Gemini CLI, Copilot, VS Code via **Connect App**; others via **Other App… → Copy Configuration**, a per-app revocable token) use Raycast's AI Extensions and MCP servers. **Shared Extensions** decides what they see: built-in AI Extensions and AI Commands shared by default (connected apps can create, edit and delete custom AI Commands), Automations off, Store extension tools and installed MCP servers each off until turned on; Snippets, Quicklinks and Notes are offered as MCP resources. Raycast does not confirm tool calls itself; the client app's prompts are the only gate.
+- [MAN 12-16-26] **Import MCP Servers** reads a JSON file with an `mcpServers` object (Claude Desktop / Cursor format); servers are saved, not started, and names already installed are skipped. A configured `Authorization` header wins over OAuth.
 
 ## Skills (Raycast AI)
 - Scans `~/.claude/skills`, `~/.config/agents/skills`, `~/.config/raycast/skills`, `~/.agents/skills` (+ custom folders), TOP LEVEL ONLY. So Claude Code skills in `~/.claude/skills` are visible to Raycast AI automatically. [MAN]
@@ -147,12 +155,23 @@ Sources: [SC-README] github raycast/script-commands README; [SC-ARGS] documentat
 ## Automations (AI)
 - Settings -> AI -> Automations or `@automations`: Once/Hourly/Daily (or cron "Custom"); local device only, no sync, max 20 per device; needs Mac awake + Raycast running; missed runs fold into one run at next launch. [MAN]
 
+## Widgets (Root Search cards) [MAN 12-16-26]
+- Live cards in one row at the top of root search, shown only while the search bar is empty; at most 4. Built-ins: Weather, My Schedule, Next Event, Now Playing, Raycast Focus, Flight Tracker, AI Chat: Sessions, AI Usage, Raycast Notes. Any extension can ship its own (developer side: `platform.md` section Widgets).
+- **Manage Widgets** (command, or Settings → Widgets → Manage) adds, removes, resizes and reorders. Layouts: 1 = full; 2 = halves, 1/3+2/3 or 1/4+3/4; 3 = thirds or 1/2+1/4+1/4; 4 = quarters. **Toggle Widget Visibility** hides / shows the row.
+- Keys: ↑ from the first result selects the row (↓ in Compact Mode), ⌘+ / ⌘− resize, ⌥⌘←/→ reorder, ⇧⌘, Configure Widget, ⌃X remove, Enter = primary action, ⌘1-⌘9 = items; **Show Widget Error** shows a failure. Store category: **Widgets**.
+
+## Other app changes [MAN 12-16-26]
+- **Snippets** import straight from macOS Text Replacements and from **Alfred** (Settings → Snippets → Import → Import from Another App): collections become tags, prefix/suffix join the keyword, `{clipboard}` `{cursor}` `{date}` `{time}` `{datetime}` `{random:UUID}` converted; a keyword already taken comes in without one.
+- **Raycast Companion** is the browser extension (Chromium, Firefox, Safari): Settings → Browser; ⌃⌥⇧⌘I opens diagnostics with **Test Connection**. Reading tabs works once connected; tab control, history and bookmarks need a one-time 6-digit pairing (Companion 2.0+).
+- New Mac commands: **Restart Frontmost App**, **Toggle Grid Overlay** (Window Management), **Create Contact**, **Create Daily Note** (Notes is free now; Pro adds sync). Paste Sequentially defaults to a 1-minute timeout. AI Chat jump keys are ⌘1-⌘9 (⌘0 gone).
+- `providers.yaml`: leave an `api_keys` alias empty (`vercel:`) and add the key in Settings → AI → Models & Providers → Custom Providers → **Add API Key** (encrypted, never synced); a key written in the YAML wins.
+
 ## Troubleshooting
 - Logs: "Copy Raycast Logs" / "Reveal Raycast Logs" commands; folder `~/Library/Logs/com.raycast.macos`. [MAN]
 - Script not listed: see discovery checklist above. Script errors: run it in Terminal with `env -i` style minimal PATH to reproduce. [SC-README, inferred]
 - Quicklink placeholders not replaced: check `{argument name="..."}` braces, <=3 args, placeholder name spelling. [MAN]
 - Frozen: quit/reopen; "Copy Raycast Logs" first. Missing permission: grant to Raycast in Privacy & Security. [MAN]
-- [MAN] A local dev extension misbehaving: bring `@raycast/api` up to date in `package.json`, `npm install`, then `npm run dev` again; `npx @raycast/api@latest dev` tries the newest CLI without touching `package.json`.
+- [MAN 10-02-26] A local dev extension misbehaving: bring `@raycast/api` up to date in `package.json`, `npm install`, then `npm run dev` again; `npx @raycast/api@latest dev` tries the newest CLI without touching `package.json`.
 
 ## Extensions Guidelines (Store; worth following for personal too)
 - README must state setup: API keys, credentials, codes needed to connect. Collected data used only for the service. [MAN]
@@ -170,6 +189,6 @@ Sources: [SC-README] github raycast/script-commands README; [SC-ARGS] documentat
 - Local extensions are managed by you: Check for Extension Updates and auto-update only touch Store installs; the app also has an **Import Extension** command. [MAN]
 - Hotkeys and aliases: set straight from the Action Panel in root search (no trip to Settings); `fn` alone, double-tap modifiers, left vs right modifiers, physical vs key-equivalent recording; Settings has its own search sidebar; **Settings -> Shortcuts** lists all hotkeys ("System updates occasionally clear hotkeys"). [MAN]
 - Script Commands: run with the regional `LANG` locale (falls back to `C.UTF-8`); a script whose first argument is text (others optional) can be a Fallback Command (Settings -> Launcher -> Fallback Commands). [MAN]
-- Quick AI can be the fallback command; File Search results now appear in root search; Presets became Agents; Skills, Memory, Automations (scheduled AI prompts) and Projects are new. [MAN]
+- Quick AI can be the fallback command; File Search results now appear in root search; Presets became Agents ([MAN 12-16-26] and back to **Presets** again, Settings → AI → Presets; the `ai/agents` page is gone); Skills, Memory, Automations (scheduled AI prompts) and Projects are new. [MAN]
 - Tahoe: Raycast must be in System Settings -> Menu Bar -> Allow in the Menu Bar, or menu-bar commands vanish. On macOS 27 Accessibility is renamed "Device Control and Data Access". [MAN Troubleshooting]
 - Local extension misbehaving: keep `@raycast/api` current and `npm install` before `npm run dev`; `npx @raycast/api@latest dev` uses the latest CLI without editing package.json. [MAN Troubleshooting]

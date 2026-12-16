@@ -158,6 +158,10 @@
 - [Getting Started] `npm install --save @raycast/utils`; peer dep on `@raycast/api` — npm warns if api too old.
 
 ## @raycast/api changelog — recent/notable
+- [API 2.16.0, 12-10-26] Widgets: manifest `widgets` array, `src/widgets/<name>.tsx`, seven templates (`Widget.Charts|Gauges|List|Media|Stats|Status|Timer`), `environment.entryPointType === "widget"`, `Preferences.Widgets.<Name>` (details: platform.md section Widgets).
+- [API 2.10.0, 10-21-26] Runtime Node 26.12.1 + React 19.3.1; API ships `@types/react` 19.3.0 / `@types/node` 26.6.5 (a pinned older `@types/react` breaks every JSX component: SKILL.md section 3); `Clipboard.paste(…, { closeMainWindow })`; AI Chat `@` mentions via tools with `"AI mention search"` + a `resourceProvider` entry point.
+- [API 2.9.0, 10-21-26] `OAuth.PKCEClient` `revocationEndpoint`.
+- [utils 2.3.3] No @raycast/utils release between 10-19-26 and 12-16-26.
 - [API 2.5.0, 09-24-26] Extensions can PROVIDE AI models (`ai.modelProvider` in manifest; export `getModels` + `streamCompletion`; `AI.refreshModels()`; `AI.ask(prompt, { model: { id } })`; Pro required).
 - [API 2.5.0] MCP server declaration: `ai.mcp` in package.json or `mcp` in `ai.yaml` (remote HTTP w/ OAuth, or local stdio); tools exposed alongside extension tools.
 - [API 2.5.0] Agent Skills bundled: `ai.skills` in package.json / `skills` in ai.yaml + `skills/<name>/SKILL.md`; mentionable in AI Chat.

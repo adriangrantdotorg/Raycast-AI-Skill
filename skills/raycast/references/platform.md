@@ -4,6 +4,8 @@
 
 ## Requirements / setup
 - [Getting Started] Raycast >= 1.26.0, Node >= 22.14, npm >= 7. (The API 2.0.0 changelog says the CLI now needs Node >= 22.22.2 — go with the higher one.) Must be signed in to Raycast for Create/Import/Manage Extensions commands.
+- [API 2.10.0, 10-21-26] Runtime is Node.js 26.12.1 + React 19.3.1. The CLI targets Node 26 when the LOWEST `@raycast/api` your `package.json` allows is 2.10 or later (so `^2.17.1` builds for Node 26, `^2.6.2` still for Node 22). To see which Node build Raycast actually runs, list `~/Library/Application Support/com.raycast.macos/node/runtime/` (Raycast 2.17.1 ships `node-v26.13.1`).
+- [API 2.10.0] `@raycast/api` now ships `@types/react` 19.3.0 and `@types/node` 26.6.5 as exact dependencies. An extension that PINS another `@types/react` (for example one pinned to `19.0.12`) gets two copies of React's types and every JSX component fails with TS2786 "'List' cannot be used as a JSX component". Fix: `npm install -D -E @types/react@<the version in node_modules/@raycast/api/package.json>` together with the API bump. An older pin that still type-checks (for example `18.2.27`) is luck, not safety: bump it with the next API bump.
 - [Create Your First Extension] `npm install && npm run dev`; dev extension appears at TOP of root search. Stop with Ctrl-C; commands stay installed (searchable by extension or command name).
 - [Teams Getting Started] Dev commands show in a "Development" section of root search.
 - [Contribute] Store extensions can be forked via the `Fork Extension` action on any command in root search (auto-adds you to `contributors`).
@@ -12,6 +14,7 @@
 - [Manifest] Required: `name` (URL-safe, used in store link + deeplink), `title`, `description`, `icon`, `author` (store handle), `platforms`, `categories`. `commands` and `tools` optional.
 - [Manifest] `platforms`: array of `"macOS"` and/or `"Windows"`. Restrict to `["macOS"]` when using AppleScript/macOS-only APIs.
 - [Manifest] `icon`: file in `assets/`, 512x512 PNG. Light/dark pair via `@dark` suffix: `icon.png` + `icon@dark.png` (applies to extension, command, tool, skill icons).
+- [Manifest, API 2.16.0] `widgets`: array of root-search widgets (section Widgets below), next to `commands` and `tools`.
 - [Manifest] `keywords` (extension level) = Store search only; command-level `keywords` = root-search aliases inside Raycast.
 - [Manifest] `external`: array of packages/files excluded from bundling; import kept, resolved at runtime (useful for native modules that break esbuild).
 - [Manifest] `owner` = org handle -> extension becomes private (unless `access: "public"`). `access`: `"public"|"private"`. `contributors`, `pastContributors` = arrays of handles.
@@ -81,7 +84,7 @@
 - [Debug] `console.log/debug/error` output goes to the terminal running `npm run dev` (not Raycast). Console logging is auto-disabled for store builds.
 - [Debug] Unhandled exceptions/rejections -> error overlay with stack trace + "jump to source" action in dev; prod shows message only. Show a Toast for expected errors.
 - [Debug] VS Code extension `tonka3000.raycast`: "Raycast: Start Development Mode", "Raycast: Attach Debugger" -> real breakpoints.
-- [Debug] React DevTools: `npm install --save-dev react-devtools@6.1.1`, rerun `npm run dev`, open command, press `Cmd+Opt+D`. Or global `npm i -g react-devtools@6.1.1` and run `react-devtools` (auto-connects). Edit props live.
+- [Debug] React DevTools: `npm install --save-dev react-devtools@8.0.0` (was 6.1.1 before API 2.10.0; match the `react-devtools` peer in `node_modules/@raycast/api/package.json`), rerun `npm run dev`, open command, press `Cmd+Opt+D`. Or global `npm i -g react-devtools@8.0.0` and run `react-devtools` (auto-connects). Edit props live.
 - [Debug] Dev extensions run with `NODE_ENV=development` (extra warnings, e.g. missing `key`; slower). Force prod: Raycast Settings > Advanced > "Use Node production environment".
 - [Debug] `process.env.NODE_ENV === "development"` = Node env; `environment.isDevelopment` = running the local dev copy vs store copy (use this one to gate dev-only behavior).
 - [CLI] Auto-reload on save is toggleable: Raycast Settings > Extensions > Developer > "Auto-reload on save".
@@ -94,6 +97,7 @@
 - [CLI] `ray build` — optimized prod build (what CI uses). `ray build -e dist` validates build to `dist/` (template `build` script). Does stricter type checking than develop.
 - [CLI] `ray bundle` — creates `<extension-name>.rayext` zip (package.json + built files at root); `-o/--output <path>`. Handy for sharing/archiving a personal extension without the store.
 - [CLI] `ray lint` — ESLint over `src/`. (VS Code ext also exposes a `fix-lint` op.)
+- [CLI, API 2.17.1 npm 12-16-26] `ray build` and `ray develop` take `--verbose`; `ray publish` takes `--prebuilt`. Other commands in the CLI: `login`, `logout`, `profile [--json]`, `token [--json --clipboard]`, `validate [--schema --skip-owner]`, `pull-contributions`, `evals`, `migrate`, `version` (`oclif.manifest.json` in the package lists them with every flag).
 - [CLI] `ray migrate` — migrate to latest `@raycast/api`.
 - [CLI] `ray publish` — verify+build+publish; private store if `owner` set without public `access`. Missing script fix: `"publish": "npx @raycast/api@latest publish"`.
 - [Publish] `npx @raycast/api@latest pull-contributions` needed before publish if others edited on GitHub.
@@ -141,11 +145,23 @@
 - [Evals] Argument matchers: primitives = `eq`; array = `and`; `{"eq": [..]}` for literal arrays; `includes`, `matches`, `or`, `not`; dot notation `"user.name": "thomas"`.
 - [Evals] Capture: run `ray develop`, single-prompt conversation mentioning extension, Actions -> "Copy Eval" (JSON with prompt+mocks+callsTool). Only single-prompt convos; first successful result per tool kept. Scrub personal data.
 
+## AI composer mentions [API 2.10.0, 10-21-26]
+- [Tool] Items an extension knows (issues, notes, docs) can appear in AI Chat's `@` menu: a tool with `"functionalities": ["AI mention search"]` takes `{ query }` (empty = default list) and returns `{ title, uri?, content?, description?, icon? }[]` (each needs `uri` or `content`; `content` only for a few KB). A tool with NO `query` input is a fixed list (max 50) Raycast filters itself. Items with only a `uri` are read through the extension's `resourceProvider` entry point (manifest key; default export takes `{ uri }`, returns Markdown string or `{ text, mimeType? }`; called on send and whenever the AI re-reads, so keep it cheap and idempotent).
+
 ## Provide AI models (extension as model provider)
 - [Provide AI Models] `"ai": { "modelProvider": "models" }` -> `src/models.ts` exporting named `getModels` (AI.GetModels -> AI.RegisteredModel[]) and `streamCompletion` (AI.StreamCompletion). Pro required; user must "Allow AI Models".
 - [Provide AI Models] RegisteredModel: `id`*, `title`*, `icon`, `description`, `isLocal`, `capabilities` {systemMessage, temperature, streaming, tools: {supported}, reasoningEffort {supported, options, default}, vision {mediaTypes: png/jpeg/webp/gif}}, `contextWindow`, `sizeInBytes`.
 - [Provide AI Models] streamCompletion may return AI SDK `streamText` result, ReadableStream, or async iterable of strings/stream parts. Messages are Vercel AI SDK ModelMessage; wrap tool schemas with `jsonSchema()`. Context in `request.providerOptions.raycast` {locale, currentDate, reasoningEffort} — must map manually.
 - [Provide AI Models] `AI.refreshModels()` (commands/tools only, not in provider file) re-runs getModels. `AI.ask(prompt, { model: { id: "<own-id>" } })` targets own models (other extensions can't).
+
+## Widgets (root-search cards) [API 2.16.0, 12-10-26]
+- [Widgets] A widget is a third entry point beside commands and tools: a card in ONE row at the top of Root Search (up to 4 cards, 12 units wide; a card is 3, 4, 6, 8, 9 or 12 units, the user picks the size with ⌘+ / ⌘− or by dragging; the row hides while typing). Users add them with **Manage Widgets** or by clicking the preview in Settings ▸ Extensions. **Hide All Widgets** is in every card's action panel.
+- [Manifest] `widgets: [{ name*, title*, description*, icon?, interval?, preferences? }]`; `name` maps to `src/widgets/<name>.tsx`. No `mode`, `subtitle`, `keywords`, `arguments` or `disabledByDefault`. Each widget can be added once. Widget preferences inherit the extension's and are typed `Preferences.Widgets.<WidgetName>`.
+- [Widgets] The default export returns ONE template: `Widget.Charts`, `Widget.Gauges` (ring|dial), `Widget.List` (tiles|rows), `Widget.Media`, `Widget.Stats`, `Widget.Status` or `Widget.Timer`, plus a `Widget.EmptyState` child for empty / signed-out / error. Raycast owns the layout; no custom UI. Item lists cap at 12 (fewer shown on narrow cards: most important first). Props: `api-reference.md` section Widget.
+- [Widgets lifecycle] Not long-lived: Raycast starts the widget fresh when its card is shown (or Raycast starts, the user adds it, prefs change, a dev save), keeps it running while the card is ON SCREEN (effects and timers work), and stops it 5 s after the card hides. `isLoading` is REQUIRED: the first render with `isLoading={false}` completes the run and Raycast saves that card to disk (shown at once next time, without its actions). A run that doesn't finish in 30 s fails "Widget refresh timed out". Nothing in memory survives: keep data in `Cache` / `useCachedPromise`.
+- [Widgets refresh] Optional `interval` (min `10s`; s/m/h/d) refreshes the card in the background ONLY while Raycast is hidden; without it the card refreshes only when shown. To avoid needless background work, leave `interval` out unless the card would be wrong without it.
+- [Widgets actions] `actions` on the card (first = primary, Enter or click) and on each item (click, or ⌘1-⌘9). Callback actions only: `Action.Push`, `Action.SubmitForm`, `Action.PickDate` stop the widget with an error; open a view with `launchCommand({ name, type: LaunchType.UserInitiated })` from an action (target command must be enabled). An action has ~30 s. `showToast`, `showHUD`, `confirmAlert`, `open*Preferences`, a UserInitiated `launchCommand` and interactive OAuth work ONLY inside an action (else they throw). `updateCommandMetadata` is not available in widgets. Previews in Manage Widgets run the widget without actions: never change anything on load.
+- [Widgets] `environment.entryPointType === "widget"`, `environment.launchType` always `Background`, `environment.commandName` = the widget's name. Dev: `npm run dev`, then Manage Widgets ▸ add it; a save restarts the card and drops its saved snapshot.
 
 ## Security / runtime
 - [Security] All extensions run in ONE Raycast-managed child Node process (Node downloaded + verified by Raycast; not your system Node); each extension in its own v8 isolate/worker with limited heap.
@@ -162,6 +178,7 @@
 - [Prepare] Use Navigation API (`Action.Push`/`useNavigation`), never swap view content to fake navigation.
 - [Prepare] Avoid flickering "No results": don't render empty list before data; use `isLoading` (all top-level views accept it) and `List.EmptyView`/`Grid.EmptyView` for true empty states.
 - [Prepare] Don't set `navigationTitle` on root command (auto = command name); only on pushed screens, keep short, don't update repeatedly.
+- [Prepare] Store guideline says add placeholders to text fields/search bar. Required in spirit for Store submissions; optional for personal extensions (a `searchBarPlaceholder` is usually still worth adding).
 - [Best Practices] Forms: validate in `onBlur`, clear `error` in `onChange`; `useForm` + `FormValidation.Required` from `@raycast/utils` does this. `Action.SubmitForm` `onSubmit` never fires while any field has `error`.
 - [Doppler example] `storeValue` on Form items (e.g. `Form.Dropdown`) remembers last value across launches.
 - [Best Practices] On network failure, fall back to cached data + Toast rather than error screen. Gate optional features on runtime deps (installed app/CLI) and show a helpful message when missing.
@@ -169,6 +186,8 @@
 - [Prepare] Binary deps: don't bundle opaque binaries in public store; download from vendor's server + hash check. (Personal: fine in assets/.)
 
 ## Store-prep extras (optional for personal)
+- [Prepare] Store `description`: one sentence, about 50-155 characters, sentence case ending in a period, leading with what people can do in the words they would search ("Find and kill processes sorted by CPU…"), no filler ("Raycast extension to", "quickly"); a platform named only if it matches `platforms`.
+- [Unpublish an Extension] Docs guide `basics/unpublish-an-extension.md` for taking a Store extension down (personal dev imports are unaffected).
 - [Prepare] Store needs `license: "MIT"`, `package-lock.json` (npm, not yarn/pnpm), >=1 category (Title Case, case-sensitive): Applications, Communication, Data, Documentation, Design Tools, Developer Tools, Finance, Fun, Media, News, Productivity, Security, System, Web, Other.
 - [Prepare] Icon generator: https://icon.ray.so ; default Raycast icon = rejection; icon must work in light+dark.
 - [Prepare] Screenshots: Raycast Settings > Advanced > Window Capture hotkey (e.g. Cmd+Shift+Opt+M); open command in dev mode (capture hides dev chrome); tick "Save to Metadata" -> `metadata/`. 2000x1250 PNG, 16:10, max 6, recommend >=3, same background, no sensitive data.
