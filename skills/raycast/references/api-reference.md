@@ -1,6 +1,6 @@
 # Raycast API reference: signatures and gotchas
 
-> Distilled from developers.raycast.com API Reference pages (API 2.5.0, @raycast/utils 2.3.0). Tags like `[Manifest]` name the source page. When a fact looks stale, re-check it live: `curl -s 'https://developers.raycast.com/readme.md?ask=<question>'`, or grep the full dump (`curl -sL https://developers.raycast.com/llms-full.txt` plus `/llms-full.txt/1`).
+> Distilled from the developers.raycast.com API Reference pages (API 2.5.0, @raycast/utils 2.3.0). Tags like `[Manifest]` name the source page. When a fact looks stale, re-check it live: `curl -s 'https://developers.raycast.com/readme.md?ask=<question>'`, or grep the full dump (`curl -sL https://developers.raycast.com/llms-full.txt` plus `/llms-full.txt/1`).
 
 ## Not in the API reference (do not claim these)
 - [Clipboard] No `transient` copy option — only `concealed`. (Check newer @raycast/api typings before using `transient`.)
@@ -44,6 +44,7 @@
 - [Window & Search Bar] `closeMainWindow({ clearRootSearch?, popToRootType? })`; `PopToRootType.Default` (user pref) | `.Immediate` | `.Suspended` (don't pop; use when handing off to a system utility and expecting the user back in the view).
 - [Window & Search Bar] `clearSearchBar({ forceScrollToTop? })`; `popToRoot({ clearSearchBar? })`.
 - [HUD] `showHUD(title, { clearRootSearch?, popToRootType? })` — closes the main window itself (same options as closeMainWindow); message shows at bottom of screen.
+- [HUD, API 2.18.1] `showHUD(title, { primaryAction?, secondaryAction?, … })`: a `HUDAction` is `{ title, onAction }`; the primary shows as a button on the HUD (selecting it dismisses the HUD), with two actions they sit in the HUD's menu.
 - [Toast] `showToast()` falls back to a HUD when the Raycast window is closed.
 - [Toast] `showToast({ style, title, message?, primaryAction?, secondaryAction? })` returns a `Toast`; mutate in place: `toast.style = Toast.Style.Success; toast.title = "Done"; toast.message = ...`; `toast.hide()`, `toast.show()`.
 - [Toast] Styles: `Animated` (spinner; keep until done), `Success`, `Failure`. Pattern: create Animated → update to Success/Failure in try/catch.
@@ -148,12 +149,13 @@
 
 ## AI
 - [AI] `AI.ask(prompt, { creativity?, model?, signal? }): Promise<string> & EventEmitter`; stream via `const a = AI.ask(p); a.on("data", chunk => …); await a;`.
-- [AI] `creativity`: "none"|"low"|"medium"|"high"|"maximum"|0-2 number (clamped). `model`: `AI.Model["Anthropic_Claude_Sonnet_5"]`-style keys or `{ id }` for extension-provided models; unavailable model → similar fallback. [API 2.7.0, npm 10-07-26, no docs changelog entry] adds `AI.Model["OpenAI_GPT-6.1_Sol"]` and deprecates `OpenAI_GPT-5.6_Sol`; deprecated keys still compile, so read the current list from `node_modules/@raycast/api/types/index.d.ts` (`enum Model`) before naming one.
+- [AI] `creativity`: "none"|"low"|"medium"|"high"|"maximum"|0-2 number (clamped). `model`: `AI.Model["Anthropic_Claude_Sonnet_5"]`-style keys or `{ id }` for extension-provided models; unavailable model → similar fallback. [API 2.7.0, no docs changelog entry] adds `AI.Model["OpenAI_GPT-6.1_Sol"]` and deprecates `OpenAI_GPT-5.6_Sol`; deprecated keys still compile, so read the current list from `node_modules/@raycast/api/types/index.d.ts` (`enum Model`) before naming one.
 - [AI] Rate limit **10/min, 100/hour** per extension. Non-Pro users get prompted; declining throws → catch + failure toast; pre-check `environment.canAccess(AI)`.
 - [AI] In React use `useAI` from @raycast/utils instead.
 - [AI] `AI.experimental_decide({ state, questions: { k: { type: "noul"|"choice"|"score", instructions, criteria? } } }, { signal? })` → typed probability/choice/score answers, no streaming. Experimental.
 
-- [AI, API 2.17.1 npm 12-16-26] `AI.Model` keys move every few releases. New: `Anthropic_Claude_Haiku_5.5`, `Anthropic_Claude_Fable_5.2`, `OpenAI_GPT-6.2_Astra` / `_Sol`, `OpenAI_GPT-6.1_Terra`, `Google_Gemini_4_{Carbon,Argon,Hydrogen,Neon}`, `Vercel_Muse_*`. Deprecated (still compile, mapped to the newer model): `Anthropic_Claude_Haiku_4.5`, `Anthropic_Claude_Fable_5.1`, `Mistral_Nemo`, `Mistral_Codestral`, `Google_Gemini_3.7_Flash`, `Vercel_Inkling_Small`. Old Opus 4.7/4.8 keys now run Opus 5.
+- [AI, API 2.17.1] `AI.Model` keys move every few releases. New: `Anthropic_Claude_Haiku_5.5`, `Anthropic_Claude_Fable_5.2`, `OpenAI_GPT-6.2_Astra` / `_Sol`, `OpenAI_GPT-6.1_Terra`, `Google_Gemini_4_{Carbon,Argon,Hydrogen,Neon}`, `Vercel_Muse_*`. Deprecated (still compile, mapped to the newer model): `Anthropic_Claude_Haiku_4.5`, `Anthropic_Claude_Fable_5.1`, `Mistral_Nemo`, `Mistral_Codestral`, `Google_Gemini_3.7_Flash`, `Vercel_Inkling_Small`. Old Opus 4.7/4.8 keys now run Opus 5.
+- [AI, API 2.18.1] New `OpenAI_GPT-6.3_Astra` and `Vercel_Muse_Ember_1.1`; `OpenAI_GPT-6_Astra`, `OpenAI_GPT-6.2_Astra` and `Vercel_Muse_Ember` are deprecated (still compile).
 
 ## Tool (AI extensions)
 - [Tool] Tools are entry points only the AI calls. `export const confirmation: Tool.Confirmation<Input> = async (input) => ({ message?, info?: {name, value?}[], style?: Action.Style, image? })`; return `undefined` to skip confirmation; cancel = tool not run.
